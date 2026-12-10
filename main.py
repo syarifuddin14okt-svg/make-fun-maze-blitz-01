@@ -3,6 +3,9 @@ import os
 # Translate grid bytes to a binary string: open cells ('.', 'S', 'E') -> '1',
 # walls ('#') and the newline padding column -> '0'.
 TABLE = bytes(49 if c in b".SE" else 48 for c in range(256))
+# Scalar grid encoding: open cells become 0 so the neighbour test is a
+# truthiness check; walls, newlines and the two visited marks stay nonzero.
+OPEN0 = bytes(0 if c == 46 else c for c in range(256))
 
 
 def solve_maze(raw, r, c):
@@ -20,7 +23,7 @@ def solve_maze(raw, r, c):
         th = size // 800
         if th < 6:
             th = 6
-    grid = bytearray(b"#" * w + raw + b"#" * w)
+    grid = bytearray((b"#" * w + raw + b"#" * w).translate(OPEN0))
     s = grid.find(83)  # 'S'
     e = grid.find(69)  # 'E'
     grid[s] = 97  # visited from S
@@ -45,28 +48,28 @@ def solve_maze(raw, r, c):
                 ha += 1
                 q = p - 1
                 v = grid[q]
-                if v == 46:
+                if not v:
                     grid[q] = 97
                     ap_a(q)
                 elif v == 98:
                     return da + db + 1
                 q = p + 1
                 v = grid[q]
-                if v == 46:
+                if not v:
                     grid[q] = 97
                     ap_a(q)
                 elif v == 98:
                     return da + db + 1
                 q = p - w
                 v = grid[q]
-                if v == 46:
+                if not v:
                     grid[q] = 97
                     ap_a(q)
                 elif v == 98:
                     return da + db + 1
                 q = p + w
                 v = grid[q]
-                if v == 46:
+                if not v:
                     grid[q] = 97
                     ap_a(q)
                 elif v == 98:
@@ -79,28 +82,28 @@ def solve_maze(raw, r, c):
                 hb += 1
                 q = p - 1
                 v = grid[q]
-                if v == 46:
+                if not v:
                     grid[q] = 98
                     ap_b(q)
                 elif v == 97:
                     return da + db + 1
                 q = p + 1
                 v = grid[q]
-                if v == 46:
+                if not v:
                     grid[q] = 98
                     ap_b(q)
                 elif v == 97:
                     return da + db + 1
                 q = p - w
                 v = grid[q]
-                if v == 46:
+                if not v:
                     grid[q] = 98
                     ap_b(q)
                 elif v == 97:
                     return da + db + 1
                 q = p + w
                 v = grid[q]
-                if v == 46:
+                if not v:
                     grid[q] = 98
                     ap_b(q)
                 elif v == 97:
